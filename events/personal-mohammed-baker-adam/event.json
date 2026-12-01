@@ -8,5 +8,6 @@
   "accentColor": "#2f9e44",
   "coverPosition": "25%",
   "coverPositionMobile": "40%",
-  "referral": false
+  "referral": false,
+  "uploading": true
 }
