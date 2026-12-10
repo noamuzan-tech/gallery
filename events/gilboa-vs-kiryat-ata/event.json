@@ -8,6 +8,13 @@
   "accentColor": "#1f4fd1",
   "coverPosition": "25%",
   "coverPositionMobile": "30%",
+  "extraCovers": [
+    {
+      "file": "cover-2.jpg",
+      "position": "50%",
+      "positionMobile": "50%"
+    }
+  ],
   "referral": false,
   "uploading": true
 }
