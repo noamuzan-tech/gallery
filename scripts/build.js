@@ -20,7 +20,7 @@ import {
   ROOT, EVENTS_DIR, DIST_DIR, COVER_NAMES,
   readConfig, validateSlug, validateDriveUrl,
 } from './lib.js';
-import { renderEventPage, renderHomePage, renderNotFoundPage, renderQrPage } from './templates.js';
+import { renderEventPage, renderHomePage, renderNotFoundPage, renderQrPage, renderStatsPage } from './templates.js';
 
 // Bump this if the image pipeline below changes, so every cover gets a new filename
 // (and WhatsApp is forced to fetch it again).
@@ -249,6 +249,10 @@ for (const e of events) {
 
 fs.writeFileSync(path.join(DIST_DIR, 'index.html'), renderHomePage(site));
 fs.writeFileSync(path.join(DIST_DIR, '404.html'), renderNotFoundPage(site));
+// dd.mm.yyyy -> sortable number, newest gallery first on the stats page
+const dateKey = (d) => { const m = String(d).match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); return m ? +m[3] * 10000 + +m[2] * 100 + +m[1] : 0; };
+fs.mkdirSync(path.join(DIST_DIR, 'stats'), { recursive: true });
+fs.writeFileSync(path.join(DIST_DIR, 'stats', 'index.html'), renderStatsPage(events.filter((e) => !/^test-|-preview$/.test(e.slug)).sort((a, b) => dateKey(b.date) - dateKey(a.date)), site));
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '');
 
 // ---------- report ----------

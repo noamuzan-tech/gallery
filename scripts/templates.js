@@ -313,6 +313,19 @@ if(navigator.share){navigator.share(d).catch(function(){});return}
 if(navigator.clipboard){navigator.clipboard.writeText(d.url).then(function(){toast('הקישור הועתק')},function(){prompt('העתיקו את הקישור:',d.url)})}
 else{prompt('העתיקו את הקישור:',d.url)}})})();`;
 
+// View counter (abacus.jasoncameron.dev: free, no account). Per gallery: <slug> = page loads,
+// <slug>.u = first visit from each browser, <slug>.c = clicks on the gallery button.
+// Visits from a browser that opened /stats/ are not counted (that's the photographer).
+const COUNTER_API = 'https://abacus.jasoncameron.dev';
+const COUNTER_NS = 'noamuzan-gallery';
+function counterScript(slug) {
+  const s = JSON.stringify(slug);
+  return `(function(){try{if(localStorage.getItem('nu-owner'))return}catch(x){}
+var u='${COUNTER_API}/hit/${COUNTER_NS}/'+${s};function hit(k){try{fetch(u+k,{keepalive:true,mode:'cors'}).catch(function(){})}catch(x){}}
+hit('');try{if(!localStorage.getItem('nu-seen-'+${s})){localStorage.setItem('nu-seen-'+${s},'1');hit('.u')}}catch(x){}
+var a=document.querySelector('a.drive-link');if(a)a.addEventListener('click',function(){hit('.c')})})();`;
+}
+
 const DOWNLOAD_HELP = `<details class="help up">
 <summary>איך מורידים את התמונות?</summary>
 <div class="help-body">
@@ -533,7 +546,7 @@ ${partnersSection(site)}
 ${bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}</script>
+<script>${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
 </body>
 </html>
 `;
@@ -640,6 +653,53 @@ ${commonHead(site)}
 <p class="msg up">הקישור שגוי או שהגלריה אינה זמינה. מומלץ לבדוק שהקישור הועתק במלואו. <a href="${esc(siteUrl)}/">לדף הבית</a></p>
 </main>
 ${footer(site)}
+</body>
+</html>
+`;
+}
+
+// ---------- private stats page (dist/stats/) ----------
+// Not linked from anywhere. Opening it also marks this browser as the photographer's,
+// so his own visits to gallery pages stop being counted.
+
+export function renderStatsPage(events, site) {
+  const rows = events.map((e) => `<tr data-slug="${esc(e.slug)}"><td><a href="${esc(e.pageUrl)}">${esc(e.title)}</a><small>${esc(e.date)}</small></td><td class="n" data-k="">…</td><td class="n" data-k=".u">…</td><td class="n" data-k=".c">…</td></tr>`).join('\n');
+  return `<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>סטטיסטיקה | Noam Uzan Photography</title>
+<meta name="robots" content="noindex, nofollow">
+${commonHead(site)}
+<style>${BASE_CSS}
+.stats{max-width:760px;margin:0 auto;padding:40px 16px 64px}
+.stats h1{font-size:1.5rem;margin:24px 0 6px}
+.stats .note{color:rgba(255,255,255,.6);font-size:.9rem;margin:0 0 24px;line-height:1.6}
+.stats table{width:100%;border-collapse:collapse;font-size:.95rem}
+.stats th{font-weight:600;font-size:.8rem;color:rgba(255,255,255,.6);text-align:start;padding:8px 6px;border-bottom:1px solid rgba(255,255,255,.15)}
+.stats td{padding:12px 6px;border-bottom:1px solid rgba(255,255,255,.08);vertical-align:top}
+.stats td a{color:inherit;text-decoration:none;font-weight:600}
+.stats td small{display:block;color:rgba(255,255,255,.5);margin-top:2px}
+.stats .n{text-align:center;font-variant-numeric:tabular-nums;width:72px}
+.stats th.n{text-align:center}
+</style>
+</head>
+<body>
+<main class="stats">
+${brand(site)}
+<h1>כניסות לגלריות</h1>
+<p class="note">הספירה התחילה עם הוספת המונה, והכניסות שלך מהדפדפן הזה לא נספרות.</p>
+<table>
+<thead><tr><th>גלריה</th><th class="n">כניסות</th><th class="n">מבקרים</th><th class="n">לחיצות לגלריה</th></tr></thead>
+<tbody>
+${rows}
+</tbody>
+</table>
+</main>
+<script>(function(){try{localStorage.setItem('nu-owner','1')}catch(x){}
+document.querySelectorAll('td[data-k]').forEach(function(td){var slug=td.parentNode.dataset.slug;
+fetch('${COUNTER_API}/get/${COUNTER_NS}/'+slug+td.dataset.k).then(function(r){return r.ok?r.json():{value:0}})
+.then(function(d){td.textContent=(d.value>0?d.value:0).toLocaleString('he-IL')}).catch(function(){td.textContent='—'})})})();</script>
 </body>
 </html>
 `;
