@@ -139,6 +139,15 @@ font-size:1.25rem;font-weight:700;color:var(--fg);background:color-mix(in srgb,v
 .terms{margin-top:1rem;font-size:.78rem;color:var(--muted)}
 .terms ul{margin:.35rem 0 0;padding-inline-start:1.1rem}
 .terms li{margin:.15rem 0}
+.notice{width:min(400px,calc(100vw - 2.5rem));margin:auto;padding:2rem 1.5rem 1.5rem;border:1px solid var(--line);border-radius:22px;background:#141414;color:var(--fg);text-align:center;box-shadow:0 40px 80px -20px #000}
+.notice::backdrop{background:rgba(5,5,5,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.notice h2{margin:0;font-size:1.2rem;font-weight:700}
+.notice p{margin:.9rem 0 0;font-size:1.02rem;line-height:1.6;color:#d6d2ca;text-wrap:pretty}
+.notice .notice-ig{margin-top:1.1rem;min-height:44px;display:inline-flex;align-items:center;gap:.55rem;color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.notice .ig-dot{width:30px;height:30px;box-shadow:none}
+.notice .ig-dot svg{width:17px;height:17px}
+.notice .cta{margin-top:1.2rem;min-height:54px}
+.notice a:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .toast{position:fixed;inset-inline:0;bottom:calc(1.5rem + env(safe-area-inset-bottom));margin:auto;width:max-content;max-width:90vw;
 padding:.7rem 1.2rem;border-radius:999px;background:var(--fg);color:#0a0a0a;font-size:.9rem;font-weight:500;
 opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s var(--ease);pointer-events:none}
@@ -396,6 +405,25 @@ const DM_SCRIPT = `(function(){var a=document.getElementById('dm-cta');if(!a||!n
 a.addEventListener('click',function(){navigator.clipboard.writeText(a.dataset.copy).then(function(){var t=document.getElementById('toast');
 t.textContent='"'+a.dataset.copy+'" הועתק. הדביקו בהודעה';t.classList.add('show');setTimeout(function(){t.classList.remove('show')},3000)},function(){})})})();`;
 
+// "accessNotice": a message that opens over the page on every visit and must be approved to continue.
+function noticeDialog(e, site) {
+  if (!e.accessNotice) return '';
+  const ig = site.instagramUrl
+    ? `<a class="notice-ig" dir="ltr" href="${esc(site.instagramUrl)}" target="_blank" rel="noopener noreferrer"><span class="ig-dot">${INSTAGRAM_ICON}</span><span>${esc(site.instagramHandle)}</span></a>`
+    : '';
+  return `<dialog class="notice" id="notice" aria-labelledby="notice-title" aria-describedby="notice-text">
+<h2 id="notice-title">לפני שנכנסים לגלריה</h2>
+<p id="notice-text">${esc(e.accessNotice)}</p>
+${ig}
+<button class="cta" id="notice-ok" type="button" autofocus>קראתי ואני מאשר/ת</button>
+</dialog>`;
+}
+const NOTICE_SCRIPT = `(function(){var d=document.getElementById('notice');if(!d||!d.showModal)return;
+var o=document.documentElement,ok=false;d.addEventListener('cancel',function(x){x.preventDefault()});
+d.addEventListener('close',function(){if(!ok)d.showModal();else o.style.overflow=''});
+document.getElementById('notice-ok').addEventListener('click',function(){ok=true;d.close()});
+o.style.overflow='hidden';d.showModal()})();`;
+
 // Hides the offer after its deadline, even on pages that were built before it.
 const REFERRAL_SCRIPT = `(function(){var d=document.querySelector('.referral');
 if(d&&new Date()>new Date(d.dataset.until+'T23:59:59+03:00'))d.remove()})();`;
@@ -546,7 +574,8 @@ ${partnersSection(site)}
 ${bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
+${noticeDialog(e, site)}
+<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
 </body>
 </html>
 `;
