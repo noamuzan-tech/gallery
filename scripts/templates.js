@@ -459,7 +459,7 @@ function ctaBlock(e, site) {
     // Paying clients: no "follow me" push here, just the notify-by-DM step.
     const keyword = e.dmKeyword || 'גלריה';
     return `<div class="soon up">
-<span class="badge">הגלריה בהכנה</span>
+<span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>
 <p>רוצים לקבל הודעה כשהגלריה מוכנה? שלחו הודעה באינסטגרם עם המילים:</p>
 <span class="kw">${esc(keyword)}</span>
 <a class="cta" id="dm-cta" data-copy="${esc(keyword)}" href="https://ig.me/m/${esc(site.instagramHandle)}" target="_blank" rel="noopener noreferrer">${CHAT_ICON}<span>שליחת הודעה באינסטגרם</span></a>
@@ -481,7 +481,7 @@ function ctaBlock(e, site) {
       ? 'התמונות יעלו לכאן בקרוב, בדיוק בקישור הזה. בינתיים, עקבו באינסטגרם ותהיו הראשונים לדעת כשהגלריה עולה.'
       : 'התמונות יעלו לכאן בקרוב, בדיוק בקישור הזה.';
   return `<div class="soon up">
-<span class="badge">הגלריה בהכנה</span>
+<span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>
 <p>${text}</p>
 ${notify}
 ${ig}
