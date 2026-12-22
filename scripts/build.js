@@ -120,7 +120,9 @@ for (const folder of folders) {
     usageNotice: data.usageNotice === true, // personal-use notice under the gallery button
     soonBadge: str('soonBadge'), // custom label for the "coming soon" badge (default "הגלריה בהכנה")
     accessNotice: str('accessNotice'), // text of a pop-up that must be approved before entering the page
-    uploading: data.uploading === true, // gallery open, photos still being uploaded (shows a note above the button)
+    // "uploadingUntil": "2026-12-23T01:30:00+02:00" = expected end of the upload: shown in the note, which disappears by itself at that time
+    uploadingUntil: str('uploadingUntil'),
+    uploading: data.uploading === true && !(Date.parse(str('uploadingUntil')) <= Date.now()), // gallery open, photos still being uploaded (shows a note above the button)
     noReferral: data.referral === false, // "referral": false hides the players' referral offer on this game page
     dmKeyword: str('dmKeyword'), // word players DM on Instagram while a game gallery is coming soon (default "גלריה")
     qrTarget: str('qrTarget') || 'page', // "instagram" = the printed QR opens the Instagram profile instead of this page
@@ -145,6 +147,9 @@ for (const folder of folders) {
       errors.push(`qrTarget must be "page" or "instagram" (got "${event.qrTarget}")`);
     } else if (event.qrTarget === 'instagram' && !config.instagramUrl) {
       errors.push('qrTarget is "instagram" but site.config.json has no "instagram"');
+    }
+    if (event.uploadingUntil && !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/.test(event.uploadingUntil)) {
+      errors.push(`uploadingUntil must look like "2026-12-23T01:30:00+02:00" (got "${event.uploadingUntil}")`);
     }
     if (event.type && !['game', 'event'].includes(event.type)) {
       errors.push(`type must be "game" or "event" (got "${event.type}")`);

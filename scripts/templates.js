@@ -424,6 +424,11 @@ d.addEventListener('close',function(){if(!ok)d.showModal();else o.style.overflow
 document.getElementById('notice-ok').addEventListener('click',function(){ok=true;d.close()});
 o.style.overflow='hidden';d.showModal()})();`;
 
+// Removes the "still uploading" note at its expected end time, also on a page that is already open.
+const UPLOADING_SCRIPT = `(function(){var n=document.querySelector('.uploading[data-until]');if(!n)return;var t=Date.parse(n.dataset.until);
+function check(){if(Date.now()<t)return;clearInterval(i);n.remove();var s=document.querySelector('a.drive-link span');if(s)s.textContent='לצפייה בגלריה המלאה'}
+var i=setInterval(check,15000);check()})();`;
+
 // Hides the offer after its deadline, even on pages that were built before it.
 const REFERRAL_SCRIPT = `(function(){var d=document.querySelector('.referral');
 if(d&&new Date()>new Date(d.dataset.until+'T23:59:59+03:00'))d.remove()})();`;
@@ -443,7 +448,7 @@ function ctaBlock(e, site) {
   if (!e.comingSoon && !e.dmGate) {
     // "uploading": the gallery is open but photos are still being added
     const uploading = e.uploading
-      ? `<p class="uploading up"><span class="badge">התמונות עדיין בהעלאה</span><span>אפשר כבר להיכנס לגלריה. תמונות נוספות יתווספו אליה בקרוב.</span></p>`
+      ? `<p class="uploading up"${e.uploadingUntil ? ` data-until="${esc(e.uploadingUntil)}"` : ''}><span class="badge">התמונות עדיין בהעלאה</span><span>אפשר כבר להיכנס לגלריה. תמונות נוספות יתווספו אליה בקרוב.</span>${e.uploadingUntil ? `<strong>סיום ההעלאה משוער: ${e.uploadingUntil.slice(11, 16)}${Number(e.uploadingUntil.slice(11, 13)) < 5 ? ' בלילה' : ''}</strong>` : ''}</p>`
       : '';
     return `${uploading}<a class="cta up drive-link" href="${esc(e.driveUrl)}" rel="noopener noreferrer">
 <span>${e.uploading ? 'לצפייה בגלריה' : 'לצפייה בגלריה המלאה'}</span>${ARROW}
@@ -575,7 +580,7 @@ ${bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ${noticeDialog(e, site)}
-<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
+<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${e.uploading && e.uploadingUntil ? UPLOADING_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
 </body>
 </html>
 `;
