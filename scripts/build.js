@@ -113,6 +113,9 @@ for (const folder of folders) {
     // more photos that take turns with the cover at the top of the page: [{ "file": "cover-2.jpg", "position": "30%", "positionMobile": "45%" }]
     extraCovers: Array.isArray(data.extraCovers) ? data.extraCovers : [],
     accentColor: str('accentColor'),
+    // "storyTutorial": { "file": "cover-2.jpg", "focus": "59%" } = "how to crop for a Story" button + animated tutorial,
+    // shown on this landscape photo. focus = where the player stands, from the left edge
+    storyTutorial: data.storyTutorial || null,
     type: str('type'), // "game" shows the players' referral offer
     // "dmGate": true = the page hides the Drive link and shows "coming soon"; people DM the keyword and get notified
     dmGate: data.dmGate === true,
@@ -156,6 +159,11 @@ for (const folder of folders) {
     }
     if (event.accentColor && !/^#[0-9a-f]{6}$/i.test(event.accentColor)) {
       errors.push(`accentColor must be a hex colour like "#f5c400" (got "${event.accentColor}")`);
+    }
+    if (event.storyTutorial) {
+      const { file, focus } = event.storyTutorial;
+      if (!file || !fs.existsSync(path.join(dir, file))) errors.push(`storyTutorial: photo "${file}" not found`);
+      if (parsePercent(focus) == null) errors.push('storyTutorial: focus must be a percentage like "59%"');
     }
     const badPos = (p) => !COVER_POSITIONS.includes(p) && !parsePercent(p);
     if (event.coverPositionMobile && badPos(event.coverPositionMobile)) {
@@ -216,6 +224,7 @@ for (const e of events) {
   fs.writeFileSync(path.join(outDir, cover.file), cover.buffer);
   for (const v of Object.values(e.heroVariants || {})) fs.writeFileSync(path.join(outDir, v.file), v.buffer);
   e.slides = await processExtraCovers(e, outDir);
+  if (e.storyTutorial && sharp && !e.comingSoon && !e.dmGate) e.story = await processStoryTutorial(e, outDir);
   if (cover.buffer.length > WHATSAPP_SAFE_BYTES) {
     warnings.push(`${e.slug}: cover is ${Math.round(cover.buffer.length / 1024)} KB. WhatsApp may skip images over ~300 KB.`);
   }
@@ -478,6 +487,27 @@ async function processExtraCovers(e, outDir) {
     slides.push(slide);
   }
   return slides;
+}
+
+// Photos for the Story tutorial: the 3:2 example photo + small thumbnails of the page's photos for the phone's gallery screen.
+async function processStoryTutorial(e, outDir) {
+  const { file, focus } = e.storyTutorial;
+  const save = async (name, width, height, quality, position) => {
+    const buffer = await sharp(fs.readFileSync(path.join(EVENTS_DIR, e.folder, name))).rotate()
+      .resize(width, height, { fit: 'cover', position }).jpeg({ quality, mozjpeg: true, progressive: true }).toBuffer();
+    const out = `story-${crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 8)}.jpg`;
+    fs.writeFileSync(path.join(outDir, out), buffer);
+    return out;
+  };
+  const names = [...new Set([path.basename(e.coverPath), ...e.extraCovers.map((x) => x.file), file])]
+    .filter((n) => fs.existsSync(path.join(EVENTS_DIR, e.folder, n)));
+  const shown = names.slice(0, 4);
+  if (!shown.includes(file)) shown[shown.length - 1] = file;
+  const thumbs = [];
+  for (const n of shown) thumbs.push(await save(n, 240, 300, 80, sharp.strategy.attention));
+  // A 9:16 crop is 37.5% of a 3:2 photo's width; keep it inside the photo
+  const left = Math.min(Math.max(parsePercent(focus) - 0.1875, 0), 0.625);
+  return { file: await save(file, 1600, 1067, 82, 'centre'), thumbs, pick: shown.indexOf(file), left: +left.toFixed(4) };
 }
 
 // Crops the source to width x height. coverPosition is a named position ("center", "top", "attention"...)

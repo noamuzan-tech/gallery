@@ -1,6 +1,8 @@
 // HTML templates. Everything (CSS included) is inlined so each page is a single
 // small request, and all Open Graph tags are static text inside <head>.
 
+import { STORY_CSS, STORY_SCRIPT, storyButton, storyDialog } from './story-tutorial.js';
+
 export function esc(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -453,7 +455,7 @@ function ctaBlock(e, site) {
     return `${uploading}<a class="cta up drive-link" href="${esc(e.driveUrl)}" rel="noopener noreferrer">
 <span>${e.uploading ? 'לצפייה בגלריה' : 'לצפייה בגלריה המלאה'}</span>${ARROW}
 </a>
-<p class="hint up">הגלריה נפתחת בגוגל דרייב</p>${e.downloadDays ? `
+<p class="hint up">הגלריה נפתחת בגוגל דרייב</p>${storyButton(e)}${e.downloadDays ? `
 <p class="avail up">${CLOCK_ICON}<span>התמונות זמינות להורדה למשך ${e.downloadDays} יום. מומלץ לשמור את התמונות שאהבתם.</span></p>` : ''}${e.usageNotice ? `
 <p class="usage up">התמונות מיועדות לשימוש אישי של המזמינים בלבד (${e.type === 'game' ? 'שחקני הקבוצה והצוות' : 'משתתפי האירוע'}). גורמים אחרים: יש לפנות לצלם לפני כל שימוש.</p>` : ''}`;
   }
@@ -552,7 +554,7 @@ export function renderEventPage(e, og, site) {
 <meta name="twitter:image" content="${esc(og.imageUrl)}">
 <link rel="canonical" href="${esc(og.pageUrl)}">
 ${commonHead(site)}
-<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}</style>
+<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}${e.story ? STORY_CSS : ''}</style>
 </head>
 <body${accentStyle}>
 <picture>${mobileSource}<img class="ambient" src="${esc(og.imageFile)}" alt="" aria-hidden="true" decoding="async"></picture>
@@ -579,8 +581,8 @@ ${partnersSection(site)}
 ${bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-${noticeDialog(e, site)}
-<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${e.uploading && e.uploadingUntil ? UPLOADING_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${counterScript(e.slug)}</script>
+${noticeDialog(e, site)}${storyDialog(e)}
+<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${e.uploading && e.uploadingUntil ? UPLOADING_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${e.story ? STORY_SCRIPT : ''}${counterScript(e.slug)}</script>
 </body>
 </html>
 `;

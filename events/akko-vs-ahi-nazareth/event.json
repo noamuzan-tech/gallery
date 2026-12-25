@@ -13,5 +13,6 @@
     { "file": "cover-3.jpg", "position": "45%", "positionMobile": "50%" },
     { "file": "cover-4.jpg", "position": "50%", "positionMobile": "50%" }
   ],
+  "storyTutorial": { "file": "cover-2.jpg", "focus": "59%" },
   "referral": false
 }
