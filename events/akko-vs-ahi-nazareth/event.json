@@ -1,0 +1,18 @@
+{
+  "slug": "akko-vs-ahi-nazareth",
+  "title": "הפועל עכו נגד אחי נצרת",
+  "date": "24.12.2026",
+  "description": "גביע המדינה · מהחימום ועד שריקת הסיום",
+  "driveUrl": "https://drive.google.com/drive/folders/1V6uYxVDxgPZGJFGycO19qaz6ZKDMnraA?usp=sharing",
+  "uploading": true,
+  "type": "game",
+  "accentColor": "#1f4fd1",
+  "coverPosition": "50%",
+  "coverPositionMobile": "left",
+  "extraCovers": [
+    { "file": "cover-2.jpg", "position": "60%", "positionMobile": "65%" },
+    { "file": "cover-3.jpg", "position": "45%", "positionMobile": "50%" },
+    { "file": "cover-4.jpg", "position": "50%", "positionMobile": "50%" }
+  ],
+  "referral": false
+}
