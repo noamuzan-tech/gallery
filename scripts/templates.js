@@ -451,7 +451,7 @@ function check(){if(Date.now()<t)return;clearInterval(i);n.remove();var s=docume
 var i=setInterval(check,15000);check()})();`;
 
 // "followPrompt": a small card at the bottom of the page inviting to follow on Instagram. It does not block
-// the page, comes up once after a few seconds, and never again in the same browser.
+// the page, comes up once, 1.5 seconds after the page opens, and never again in the same browser.
 function followCard(e, site) {
   if (!e.followPrompt || !site.instagramUrl) return '';
   return `<aside class="follow" id="follow" aria-label="הזמנה לעקוב באינסטגרם" hidden>
@@ -463,7 +463,7 @@ function followCard(e, site) {
 }
 const FOLLOW_SCRIPT = `(function(){var c=document.getElementById('follow');if(!c)return;try{if(localStorage.getItem('nu-follow'))return}catch(x){}
 function hide(){c.classList.remove('show');setTimeout(function(){c.hidden=true},500)}
-setTimeout(function(){c.hidden=false;void c.offsetWidth;c.classList.add('show');try{localStorage.setItem('nu-follow','1')}catch(x){}},6000);
+setTimeout(function(){c.hidden=false;void c.offsetWidth;c.classList.add('show');try{localStorage.setItem('nu-follow','1')}catch(x){}},1500);
 c.querySelector('button').addEventListener('click',hide);c.querySelector('a').addEventListener('click',hide)})();`;
 
 // Hides the offer after its deadline, even on pages that were built before it.
