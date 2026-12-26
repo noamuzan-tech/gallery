@@ -171,6 +171,20 @@ opacity:0;transform:translateY(10px);transition:opacity .3s,transform .3s var(--
 }
 `;
 
+const FOLLOW_CSS = `
+.follow{position:fixed;z-index:20;inset-inline:.75rem;bottom:calc(.75rem + env(safe-area-inset-bottom));margin:0 auto;max-width:400px;padding:1rem 1.1rem;border:1px solid var(--line);border-radius:20px;background:#141414;
+box-shadow:0 24px 60px -12px #000;display:flex;align-items:center;gap:.85rem;text-align:start;opacity:0;transform:translateY(24px);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.follow[hidden]{display:none}
+.follow.show{opacity:1;transform:none}
+.follow .ig-dot{flex:none;box-shadow:none}
+.follow p{margin:0;font-size:.9rem;line-height:1.5;color:#d6d2ca}
+.follow strong{color:var(--fg)}
+.follow a{display:inline-flex;align-items:center;min-height:44px;margin-bottom:-.6rem;color:var(--fg);font-size:.92rem;font-weight:600;text-underline-offset:4px}
+.follow button{align-self:flex-start;flex:none;width:44px;height:44px;margin:-.6rem;margin-inline-start:auto;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.5rem;line-height:1;cursor:pointer}
+.follow button:hover{color:var(--fg)}
+.follow :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+`;
+
 const HOME_CSS = `
 .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem 0}
 .home .brand-name{font-size:clamp(1.3rem,5vw,1.9rem)}
@@ -431,6 +445,22 @@ const UPLOADING_SCRIPT = `(function(){var n=document.querySelector('.uploading[d
 function check(){if(Date.now()<t)return;clearInterval(i);n.remove();var s=document.querySelector('a.drive-link span');if(s)s.textContent='לצפייה בגלריה המלאה'}
 var i=setInterval(check,15000);check()})();`;
 
+// "followPrompt": a small card at the bottom of the page inviting to follow on Instagram. It does not block
+// the page, comes up once after a few seconds, and never again in the same browser.
+function followCard(e, site) {
+  if (!e.followPrompt || !site.instagramUrl) return '';
+  return `<aside class="follow" id="follow" aria-label="הזמנה לעקוב באינסטגרם" hidden>
+<span class="ig-dot">${INSTAGRAM_ICON}</span>
+<div><p><strong>היי, כאן נועם, הצלם של המשחק.</strong><br>רגעים מהמגרש אני מעלה גם לאינסטגרם. מוזמנים לעקוב.</p>
+<a href="${esc(site.instagramUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr">@${esc(site.instagramHandle)}</a></div>
+<button type="button" aria-label="סגירה">×</button>
+</aside>`;
+}
+const FOLLOW_SCRIPT = `(function(){var c=document.getElementById('follow');if(!c)return;try{if(localStorage.getItem('nu-follow'))return}catch(x){}
+function hide(){c.classList.remove('show');setTimeout(function(){c.hidden=true},500)}
+setTimeout(function(){c.hidden=false;void c.offsetWidth;c.classList.add('show');try{localStorage.setItem('nu-follow','1')}catch(x){}},6000);
+c.querySelector('button').addEventListener('click',hide);c.querySelector('a').addEventListener('click',hide)})();`;
+
 // Hides the offer after its deadline, even on pages that were built before it.
 const REFERRAL_SCRIPT = `(function(){var d=document.querySelector('.referral');
 if(d&&new Date()>new Date(d.dataset.until+'T23:59:59+03:00'))d.remove()})();`;
@@ -466,7 +496,8 @@ function ctaBlock(e, site) {
     // Paying clients: no "follow me" push here, just the notify-by-DM step.
     const keyword = e.dmKeyword || 'גלריה';
     return `<div class="soon up">
-<span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>
+<span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>${e.soonText ? `
+<p><strong>${esc(e.soonText)}</strong></p>` : ''}
 <p>רוצים לקבל הודעה כשהגלריה מוכנה? שלחו הודעה באינסטגרם עם המילים:</p>
 <span class="kw">${esc(keyword)}</span>
 <a class="cta" id="dm-cta" data-copy="${esc(keyword)}" href="https://ig.me/m/${esc(site.instagramHandle)}" target="_blank" rel="noopener noreferrer">${CHAT_ICON}<span>שליחת הודעה באינסטגרם</span></a>
@@ -554,7 +585,7 @@ export function renderEventPage(e, og, site) {
 <meta name="twitter:image" content="${esc(og.imageUrl)}">
 <link rel="canonical" href="${esc(og.pageUrl)}">
 ${commonHead(site)}
-<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}${e.story ? STORY_CSS : ''}</style>
+<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}${e.story ? STORY_CSS : ''}${e.followPrompt ? FOLLOW_CSS : ''}</style>
 </head>
 <body${accentStyle}>
 <picture>${mobileSource}<img class="ambient" src="${esc(og.imageFile)}" alt="" aria-hidden="true" decoding="async"></picture>
@@ -578,11 +609,11 @@ ${referralBlock(e, site)}
 </section>
 </main>
 ${partnersSection(site)}
-${bookingSection(site, e.title, '', e.type || 'event')}
+${e.noBooking ? '' : bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-${noticeDialog(e, site)}${storyDialog(e)}
-<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${e.uploading && e.uploadingUntil ? UPLOADING_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${e.story ? STORY_SCRIPT : ''}${counterScript(e.slug)}</script>
+${noticeDialog(e, site)}${storyDialog(e)}${followCard(e, site)}
+<script>${e.accessNotice ? NOTICE_SCRIPT : ''}${e.uploading && e.uploadingUntil ? UPLOADING_SCRIPT : ''}${SHARE_SCRIPT}${DM_SCRIPT}${DRIVE_APP_SCRIPT}${e.type === 'game' && !e.noReferral && site.referral ? REFERRAL_SCRIPT : ''}${e.story ? STORY_SCRIPT : ''}${e.followPrompt ? FOLLOW_SCRIPT : ''}${counterScript(e.slug)}</script>
 </body>
 </html>
 `;

@@ -126,6 +126,9 @@ for (const folder of folders) {
     // "uploadingUntil": "2026-12-23T01:30:00+02:00" = expected end of the upload: shown in the note, which disappears by itself at that time
     uploadingUntil: str('uploadingUntil'),
     uploading: data.uploading === true && !(Date.parse(str('uploadingUntil')) <= Date.now()), // gallery open, photos still being uploaded (shows a note above the button)
+    soonText: str('soonText'), // line under the "coming soon" badge on game pages, e.g. when the photos are expected
+    followPrompt: data.followPrompt === true, // small one-time card inviting to follow on Instagram
+    noBooking: data.booking === false, // "booking": false removes the "book a shoot" WhatsApp section
     noReferral: data.referral === false, // "referral": false hides the players' referral offer on this game page
     dmKeyword: str('dmKeyword'), // word players DM on Instagram while a game gallery is coming soon (default "גלריה")
     qrTarget: str('qrTarget') || 'page', // "instagram" = the printed QR opens the Instagram profile instead of this page

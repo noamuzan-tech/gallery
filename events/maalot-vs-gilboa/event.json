@@ -1,0 +1,22 @@
+{
+  "slug": "maalot-vs-gilboa",
+  "title": "מכבי מעלות נגד גלבוע",
+  "date": "26.12.2026",
+  "description": "נערים א׳ · מהחימום ועד שריקת הסיום",
+  "driveUrl": "",
+  "comingSoon": true,
+  "soonBadge": "העלאת התמונות עוד לא החלה",
+  "soonText": "סיום ההעלאה: עד יום שני, 28.12, בצהריים",
+  "dmKeyword": "גלריה מכבי מעלות",
+  "followPrompt": true,
+  "type": "game",
+  "accentColor": "#f5c800",
+  "coverPosition": "21%",
+  "coverPositionMobile": "36%",
+  "extraCovers": [
+    { "file": "cover-2.jpg", "position": "51%", "positionMobile": "50%" },
+    { "file": "cover-3.jpg", "position": "53%", "positionMobile": "left" }
+  ],
+  "booking": false,
+  "referral": false
+}
