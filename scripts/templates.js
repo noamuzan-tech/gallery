@@ -185,6 +185,11 @@ box-shadow:0 24px 60px -12px #000;display:flex;align-items:center;gap:.85rem;tex
 .follow :focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 `;
 
+const CREDS_CSS = `
+.creds{margin:2.5rem auto 0;padding:0 1.5rem;text-align:center}
+.creds p{margin:.35rem 0 0;font-size:.95rem;font-weight:500;color:#d6d2ca}
+`;
+
 const HOME_CSS = `
 .home{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:3rem 1.5rem 0}
 .home .brand-name{font-size:clamp(1.3rem,5vw,1.9rem)}
@@ -593,7 +598,7 @@ export function renderEventPage(e, og, site) {
 <meta name="twitter:image" content="${esc(og.imageUrl)}">
 <link rel="canonical" href="${esc(og.pageUrl)}">
 ${commonHead(site)}
-<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}${e.story ? STORY_CSS : ''}${e.followPrompt ? FOLLOW_CSS : ''}</style>
+<style>${BASE_CSS}${EVENT_CSS}${PARTNERS_CSS}${e.story ? STORY_CSS : ''}${e.followPrompt ? FOLLOW_CSS : ''}${e.credentials.length ? CREDS_CSS : ''}</style>
 </head>
 <body${accentStyle}>
 <picture>${mobileSource}<img class="ambient" src="${esc(og.imageFile)}" alt="" aria-hidden="true" decoding="async"></picture>
@@ -617,7 +622,8 @@ ${referralBlock(e, site)}
 </section>
 </main>
 ${partnersSection(site)}
-${e.noBooking ? '' : bookingSection(site, e.title, '', e.type || 'event')}
+${e.credentials.length ? `<section class="creds" aria-label="ניסיון">${e.credentials.map((c) => `<p>${esc(c)}</p>`).join('')}</section>
+` : ''}${e.noBooking ? '' : bookingSection(site, e.title, '', e.type || 'event')}
 ${footer(site)}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 ${noticeDialog(e, site)}${storyDialog(e)}${followCard(e, site)}

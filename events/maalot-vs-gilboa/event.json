@@ -17,6 +17,10 @@
     { "file": "cover-2.jpg", "position": "51%", "positionMobile": "50%" },
     { "file": "cover-3.jpg", "position": "53%", "positionMobile": "left" }
   ],
+  "credentials": [
+    "צלם ראשי בית״ר ירושלים עונת 2025/26",
+    "צלם ראשי בית״ר ירושלים 2026/27"
+  ],
   "booking": false,
   "referral": false
 }

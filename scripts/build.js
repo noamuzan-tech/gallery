@@ -129,6 +129,7 @@ for (const folder of folders) {
     soonText: str('soonText'), // line under the "coming soon" badge on game pages, e.g. when the photos are expected
     followPrompt: data.followPrompt === true, // small one-time card inviting to follow on Instagram
     noDmPrompt: data.dmPrompt === false, // "dmPrompt": false = coming-soon page without the "send me a DM" step
+    credentials: Array.isArray(data.credentials) ? data.credentials.map(String) : [], // lines near the bottom of the page, e.g. the photographer's roles
     noBooking: data.booking === false, // "booking": false removes the "book a shoot" WhatsApp section
     noReferral: data.referral === false, // "referral": false hides the players' referral offer on this game page
     dmKeyword: str('dmKeyword'), // word players DM on Instagram while a game gallery is coming soon (default "גלריה")
