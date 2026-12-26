@@ -456,7 +456,7 @@ function followCard(e, site) {
   if (!e.followPrompt || !site.instagramUrl) return '';
   return `<aside class="follow" id="follow" aria-label="הזמנה לעקוב באינסטגרם" hidden>
 <span class="ig-dot">${INSTAGRAM_ICON}</span>
-<div><p><strong>היי, כאן נועם, הצלם של המשחק.</strong><br>רגעים מהמגרש אני מעלה גם לאינסטגרם. מוזמנים לעקוב.</p>
+<div><p><strong>היי, כאן נועם, הצלם של המשחק.</strong><br>עוד מהעבודה שלי מחכה באינסטגרם. מוזמנים לעקוב.</p>
 <a href="${esc(site.instagramUrl)}" target="_blank" rel="noopener noreferrer" dir="ltr">@${esc(site.instagramHandle)}</a></div>
 <button type="button" aria-label="סגירה">×</button>
 </aside>`;
