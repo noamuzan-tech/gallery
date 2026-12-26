@@ -489,6 +489,14 @@ function ctaBlock(e, site) {
 <p class="avail up">${CLOCK_ICON}<span>התמונות זמינות להורדה למשך ${e.downloadDays} יום. מומלץ לשמור את התמונות שאהבתם.</span></p>` : ''}${e.usageNotice ? `
 <p class="usage up">התמונות מיועדות לשימוש אישי של המזמינים בלבד (${e.type === 'game' ? 'שחקני הקבוצה והצוות' : 'משתתפי האירוע'}). גורמים אחרים: יש לפנות לצלם לפני כל שימוש.</p>` : ''}`;
   }
+  // "dmPrompt": false = only the status, with no request to send a message
+  if (e.noDmPrompt) {
+    return `<div class="soon up">
+<span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>
+${e.soonText ? `<p><strong>${esc(e.soonText)}</strong></p>
+` : ''}<p>התמונות יעלו לכאן, בדיוק בקישור הזה.</p>
+</div>`;
+  }
   // Coming soon: Instagram is the main call to action (grows followers, no flood of WhatsApp messages).
   // Game pages: the main button opens an Instagram DM with Noam; players send a keyword and get the link by hand.
   // Otherwise, if site.notifyUrl is set (a newsletter sign-up form), it becomes the main button.

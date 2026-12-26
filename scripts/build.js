@@ -128,6 +128,7 @@ for (const folder of folders) {
     uploading: data.uploading === true && !(Date.parse(str('uploadingUntil')) <= Date.now()), // gallery open, photos still being uploaded (shows a note above the button)
     soonText: str('soonText'), // line under the "coming soon" badge on game pages, e.g. when the photos are expected
     followPrompt: data.followPrompt === true, // small one-time card inviting to follow on Instagram
+    noDmPrompt: data.dmPrompt === false, // "dmPrompt": false = coming-soon page without the "send me a DM" step
     noBooking: data.booking === false, // "booking": false removes the "book a shoot" WhatsApp section
     noReferral: data.referral === false, // "referral": false hides the players' referral offer on this game page
     dmKeyword: str('dmKeyword'), // word players DM on Instagram while a game gallery is coming soon (default "גלריה")

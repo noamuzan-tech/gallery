@@ -7,7 +7,7 @@
   "comingSoon": true,
   "soonBadge": "העלאת התמונות עוד לא החלה",
   "soonText": "סיום ההעלאה: עד יום שני, 28.12, בצהריים",
-  "dmKeyword": "גלריה מכבי מעלות",
+  "dmPrompt": false,
   "followPrompt": true,
   "type": "game",
   "accentColor": "#f5c800",
