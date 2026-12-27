@@ -96,12 +96,13 @@ export const storyButton = (e) => (e.story
   ? `\n<button class="story-open up" id="story-open" type="button" aria-haspopup="dialog" hidden>${CROP_ICON}<span>איך להתאים תמונה לסטורי?</span></button>`
   : '');
 
-// e.story: { file, thumbs: [file...], pick: index of the photo in thumbs, left: crop start (0..0.625 of the width) }
+// e.story: { file, thumbs: [file...], pick: index of the photo in thumbs, left: crop start (0..0.625 of the width),
+// from: where the crop starts before it is dragged (optional, default is the middle of the photo) }
 export function storyDialog(e) {
   const s = e.story;
   if (!s) return '';
   const tool = (svg, label, attrs = '') => `<div class="tool${attrs ? ' hot' : ''}"${attrs}>${svg}<span>${label}</span></div>`;
-  return `<dialog class="story" id="story" aria-labelledby="story-title" data-left="${s.left}" data-pick="${s.pick}">
+  return `<dialog class="story" id="story" aria-labelledby="story-title" data-left="${s.left}" data-pick="${s.pick}"${s.from == null ? '' : ` data-from="${s.from}"`}>
 <div class="story-in">
 <h2 id="story-title">התמונה שלכם, בגודל שמתאים לסטורי</h2>
 <div class="story-segs" role="group" aria-label="שלבי ההדרכה">${STEPS.map((x, i) => `<button type="button" aria-label="שלב ${i + 1}: ${x.title}"><i><b></b></i></button>`).join('')}</div>
@@ -143,6 +144,7 @@ function storyClient(STEPS) {
   const LEFT = +dlg.dataset.left;
   const PICK = +dlg.dataset.pick;
   const W = 23; const PH = W / 1.5; const CROP = 0.375; // 9:16 of a 3:2 photo = 37.5% of its width
+  const FROM = dlg.dataset.from ? +dlg.dataset.from : (1 - CROP) / 2;
   const ZOOM = 2.3;
   const start = []; let total = 0;
   STEPS.forEach((s) => { start.push(total); total += s.ms; });
@@ -184,9 +186,9 @@ function storyClient(STEPS) {
     const dy = (tile.y - 19) * (1 - open) + 2 * grow;
     show(P.stage, lin(x, 1080, 1250));
     set(P.stage, 'transform', `translate(${dx}em,${dy}em) scale(${small * (1 + (ZOOM - 1) * grow)})`);
-    // Crop frame: full photo -> centred 9:16 -> 9:16 around the player
+    // Crop frame: full photo -> 9:16 at its start position -> 9:16 around the player
     const w = 1 - (1 - CROP) * portrait;
-    const left = (1 - w) / 2 + (LEFT - (1 - CROP) / 2) * drag;
+    const left = FROM * portrait + (LEFT - FROM) * drag;
     set(P.frame, 'width', `${w * 100}%`);
     set(P.frame, 'left', `${left * 100}%`);
     set(P.frame, 'box-shadow', `0 0 0 40em rgba(0,0,0,${cropOn * (0.62 + 0.38 * save)})`);

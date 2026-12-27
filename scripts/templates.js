@@ -500,7 +500,7 @@ function ctaBlock(e, site) {
 <span class="badge">${esc(e.soonBadge || 'הגלריה בהכנה')}</span>
 ${e.soonText ? `<p><strong>${esc(e.soonText)}</strong></p>
 ` : ''}<p>התמונות יעלו לכאן, בדיוק בקישור הזה.</p>
-</div>`;
+</div>${storyButton(e)}`;
   }
   // Coming soon: Instagram is the main call to action (grows followers, no flood of WhatsApp messages).
   // Game pages: the main button opens an Instagram DM with Noam; players send a keyword and get the link by hand.

@@ -114,7 +114,8 @@ for (const folder of folders) {
     extraCovers: Array.isArray(data.extraCovers) ? data.extraCovers : [],
     accentColor: str('accentColor'),
     // "storyTutorial": { "file": "cover-2.jpg", "focus": "59%" } = "how to crop for a Story" button + animated tutorial,
-    // shown on this landscape photo. focus = where the player stands, from the left edge
+    // shown on this landscape photo. focus = where the player stands, from the left edge. Optional "start" = centre of
+    // the crop before it is dragged, for a player who already stands in the middle
     storyTutorial: data.storyTutorial || null,
     type: str('type'), // "game" shows the players' referral offer
     // "dmGate": true = the page hides the Drive link and shows "coming soon"; people DM the keyword and get notified
@@ -229,7 +230,7 @@ for (const e of events) {
   fs.writeFileSync(path.join(outDir, cover.file), cover.buffer);
   for (const v of Object.values(e.heroVariants || {})) fs.writeFileSync(path.join(outDir, v.file), v.buffer);
   e.slides = await processExtraCovers(e, outDir);
-  if (e.storyTutorial && sharp && !e.comingSoon && !e.dmGate) e.story = await processStoryTutorial(e, outDir);
+  if (e.storyTutorial && sharp && (!e.comingSoon || e.noDmPrompt) && !e.dmGate) e.story = await processStoryTutorial(e, outDir);
   if (cover.buffer.length > WHATSAPP_SAFE_BYTES) {
     warnings.push(`${e.slug}: cover is ${Math.round(cover.buffer.length / 1024)} KB. WhatsApp may skip images over ~300 KB.`);
   }
@@ -496,9 +497,11 @@ async function processExtraCovers(e, outDir) {
 
 // Photos for the Story tutorial: the 3:2 example photo + small thumbnails of the page's photos for the phone's gallery screen.
 async function processStoryTutorial(e, outDir) {
-  const { file, focus } = e.storyTutorial;
-  const save = async (name, width, height, quality, position) => {
-    const buffer = await sharp(fs.readFileSync(path.join(EVENTS_DIR, e.folder, name))).rotate()
+  const { file, focus, start } = e.storyTutorial;
+  const save = async (name, width, height, quality, position, region) => {
+    let img = sharp(fs.readFileSync(path.join(EVENTS_DIR, e.folder, name))).rotate();
+    if (region) img = sharp(await img.resize(1600, 1067, { fit: 'cover' }).toBuffer()).extract(region);
+    const buffer = await img
       .resize(width, height, { fit: 'cover', position }).jpeg({ quality, mozjpeg: true, progressive: true }).toBuffer();
     const out = `story-${crypto.createHash('sha256').update(buffer).digest('hex').slice(0, 8)}.jpg`;
     fs.writeFileSync(path.join(outDir, out), buffer);
@@ -509,10 +512,12 @@ async function processStoryTutorial(e, outDir) {
   const shown = names.slice(0, 4);
   if (!shown.includes(file)) shown[shown.length - 1] = file;
   const thumbs = [];
-  for (const n of shown) thumbs.push(await save(n, 240, 300, 80, sharp.strategy.attention));
+  // With "start", the example's own thumbnail is cut around the player as well (4:5 of 1600x1067)
+  const around = parsePercent(start) != null && { left: Math.round(Math.min(Math.max(parsePercent(focus) * 1600 - 427, 0), 746)), top: 0, width: 854, height: 1067 };
+  for (const n of shown) thumbs.push(await save(n, 240, 300, 80, sharp.strategy.attention, n === file && around));
   // A 9:16 crop is 37.5% of a 3:2 photo's width; keep it inside the photo
-  const left = Math.min(Math.max(parsePercent(focus) - 0.1875, 0), 0.625);
-  return { file: await save(file, 1600, 1067, 82, 'centre'), thumbs, pick: shown.indexOf(file), left: +left.toFixed(4) };
+  const cropStart = (p) => +Math.min(Math.max(parsePercent(p) - 0.1875, 0), 0.625).toFixed(4);
+  return { file: await save(file, 1600, 1067, 82, 'centre'), thumbs, pick: shown.indexOf(file), left: cropStart(focus), ...(parsePercent(start) != null && { from: cropStart(start) }) };
 }
 
 // Crops the source to width x height. coverPosition is a named position ("center", "top", "attention"...)
