@@ -30,6 +30,8 @@ export const STORY_CSS = `
 border:1px solid var(--line);background:rgba(244,241,234,.05);color:var(--fg);font:inherit;font-size:.9rem;font-weight:500;cursor:pointer;transition:background-color .25s,border-color .25s}
 .story-open[hidden]{display:none}
 .story-open:hover{background:rgba(244,241,234,.1);border-color:rgba(244,241,234,.4)}
+.story-open.red{background:#d3122a;border-color:#d3122a;color:#fff;font-weight:600}
+.story-open.red:hover{background:#b80f24;border-color:#b80f24}
 .story-open svg{width:18px;height:18px;flex:none}
 .story{width:min(420px,calc(100vw - 1.5rem));max-height:calc(100vh - 1.5rem);max-height:calc(100dvh - 1.5rem);margin:auto;padding:0;border:1px solid var(--line);border-radius:22px;
 background:#141414;color:var(--fg);text-align:center;box-shadow:0 40px 80px -20px #000;overflow:hidden auto;overscroll-behavior:contain}
@@ -93,7 +95,7 @@ background:linear-gradient(#fff9,#fff9) 33.33% 0/1px 100%,linear-gradient(#fff9,
 `;
 
 export const storyButton = (e) => (e.story
-  ? `\n<button class="story-open up" id="story-open" type="button" aria-haspopup="dialog" hidden>${CROP_ICON}<span>איך להתאים תמונה לסטורי?</span></button>`
+  ? `\n<button class="story-open${e.storyTutorial.red ? ' red' : ''} up" id="story-open" type="button" aria-haspopup="dialog" hidden>${CROP_ICON}<span>איך להתאים תמונה לסטורי?</span></button>`
   : '');
 
 // e.story: { file, thumbs: [file...], pick: index of the photo in thumbs, left: crop start (0..0.625 of the width),

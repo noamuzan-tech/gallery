@@ -115,7 +115,7 @@ for (const folder of folders) {
     accentColor: str('accentColor'),
     // "storyTutorial": { "file": "cover-2.jpg", "focus": "59%" } = "how to crop for a Story" button + animated tutorial,
     // shown on this landscape photo. focus = where the player stands, from the left edge. Optional "start" = centre of
-    // the crop before it is dragged, for a player who already stands in the middle
+    // the crop before it is dragged, for a player who already stands in the middle. "red": true = red button
     storyTutorial: data.storyTutorial || null,
     type: str('type'), // "game" shows the players' referral offer
     // "dmGate": true = the page hides the Drive link and shows "coming soon"; people DM the keyword and get notified
